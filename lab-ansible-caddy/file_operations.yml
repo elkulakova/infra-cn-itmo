@@ -1,0 +1,32 @@
+---
+- name: Create, modify and delete a file
+  hosts: my_servers
+  connection: local
+  gather_facts: false
+
+  tasks:
+    # 1
+    - name: Create test.txt
+      ansible.builtin.shell:
+        cmd: echo test_file_content > "$HOME/test.txt"
+
+    # 2
+    - name: Check file content
+      ansible.builtin.command:
+        cmd: cat "$HOME/test.txt"
+      register: file_content
+
+    - name: Show file content
+      ansible.builtin.debug:
+        var: file_content.stdout
+
+    # 3
+    - name: Modify file content
+      ansible.builtin.shell:
+        cmd: echo "cats rule the world" > "$HOME/test.txt"
+
+    # 4
+    - name: Delete test.txt
+      ansible.builtin.file:
+        path: /home/liudmila2/test.txt
+        state: absent
