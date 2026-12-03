@@ -1,0 +1,65 @@
+services:
+  pg-master:
+    build: .
+    image: localhost/postgres:patroni # имя для кастомного образа из Dockerfile, можно задать любое
+    container_name: pg-master # Будущий адрес первой ноды
+    restart: always
+    hostname: pg-master
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGDATA: '/var/lib/postgresql/data/pgdata'
+    expose:
+      - 8008
+    ports:
+      - 5433:5432
+    volumes:
+      - pg-master:/var/lib/postgresql/data
+    command: patroni /postgres0.yml
+    
+  pg-slave:
+    build: .
+    image: localhost/postgres:patroni # имя для кастомного образа из Dockerfile, можно задать любое
+    container_name: pg-slave # Будущий адрес второй ноды
+    restart: always
+    hostname: pg-slave
+    expose:
+      - 8008
+    ports:
+      - 5434:5432
+    volumes:
+      - pg-slave:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGDATA: '/var/lib/postgresql/data/pgdata'
+    command: patroni /postgres1.yml
+    
+  zoo:
+    image: confluentinc/cp-zookeeper:7.7.1
+    container_name: zoo # Будущий адрес зукипера
+    restart: always
+    hostname: zoo
+    ports:
+      - 2181:2181
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      
+  haproxy:
+    image: haproxy:3.0
+    container_name: postgres_entrypoint # Это будет адрес подключения к БД, можно выбрать любой
+    ports:
+      - 5432:5432 # Это будет порт подключения к БД, можно выбрать любой
+      - 7000:7000
+    depends_on: # Не забываем убедиться, что сначала все корректно поднялось
+      - pg-master
+      - pg-slave
+      - zoo
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+      
+volumes:
+  pg-master:
+  pg-slave:
+    

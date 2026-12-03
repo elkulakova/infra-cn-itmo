@@ -1,0 +1,61 @@
+scope: my_cluster # Имя нашего кластера
+name: postgresql1 # Имя второй ноды
+restapi: # Адреса второй ноды
+  listen: pg-slave:8008
+  connect_address: pg-slave:8008
+zookeeper:
+  hosts:
+    - zoo:2181 # Адрес Zookeeper
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10
+    maximum_lag_on_failover: 10485760
+    master_start_timeout: 300
+    synchronous_mode: true
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      remove_data_directory_on_rewind_failure: true
+      remove_data_directory_on_diverged_timelines: true
+      parameters:
+        wal_level: replica
+        hot_standby: "on"
+        wal_keep_size: 128MB
+        max_wal_senders: 10
+        max_replication_slots: 10
+        wal_log_hints: "on"
+        archive_mode: "always"
+        archive_timeout: 1800s
+        # архив в volume (/var/lib/postgresql/data), а не в /tmp — иначе WAL пропадут после рестарта контейнера
+        archive_command: mkdir -p /var/lib/postgresql/data/wal_archive && test ! -f /var/lib/postgresql/data/wal_archive/%f && cp %p /var/lib/postgresql/data/wal_archive/%f
+  
+  pg_hba:
+    - host replication replicator 0.0.0.0/0 md5
+    - host all all 0.0.0.0/0 md5
+
+postgresql:
+  listen: 0.0.0.0:5432
+  connect_address: pg-slave:5432 # Адрес второй ноды
+  data_dir: /var/lib/postgresql/data/postgresql1 # Место хранения данных второй ноды
+  bin_dir: /usr/lib/postgresql/15/bin
+  pgpass: /tmp/pgpass1
+  authentication:
+    replication: # логопасс для репликаци, при желании можно поменять
+      username: replicator
+      password: rep-pass
+    superuser: # админский логопасс, при желании можно поменять (в том числе в файле compose)
+      username: postgres
+      password: postgres
+    parameters:
+      unix_socket_directories: '.'
+
+watchdog:
+  mode: off
+
+tags:
+  nofailover: false
+  noloadbalance: false
+  clonefrom: false
+  nosync: false
