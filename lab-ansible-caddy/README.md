@@ -75,3 +75,30 @@ Ansible подключился к localhost
 
 После выполнила файл и проверила его наличие в системе
 ![p](photos/9_result_task_1.png)
+
+### Задание 2а
+
+#### Изменение шаблона конфигурации (roles/caddy_deploy/templates/Caddyfile.j2)
+В шаблон был добавлен новый корневой каталог сайта (/var/www/LabaSite), а конфигурация расширена директивой header, добавляющей заголовок X-Custom-Lab ко всем ответам сервера:
+<img width="567" height="378" alt="image" src="https://github.com/user-attachments/assets/efa6bd81-5da3-4419-b8f8-9abb3a95fe68" />
+
+
+#### Добавление задач в роль (roles/caddy_deploy/tasks/main.yml)
+Перед генерацией конфигурационного файла из шаблона были добавлены две новые задачи: создание директории /var/www/LabaSite с помощью модуля file и создание index.html с помощью модуля copy:
+
+<img width="777" height="671" alt="Снимок экрана 2026-12-08 233854" src="https://github.com/user-attachments/assets/4de6af81-2a65-4bef-b965-a0fe453994ad" />
+
+Запускаем обновленный плейбук
+
+<img width="1862" height="850" alt="image" src="https://github.com/user-attachments/assets/5733c5e6-61c6-493c-9359-c85c38183993" />
+
+Проверяем наличие добавленного HTTP-заголовка в ответе сервера с помощью утилиты curl
+
+<img width="568" height="282" alt="image" src="https://github.com/user-attachments/assets/eb5cb8ef-dce3-4d2e-bf54-8ac349fbe613" />
+
+Открываем адрес https://localhost в браузере и убеждаемся, что отображается созданная страница
+
+(Так как лабораторная работа выполнялась локально (в среде WSL), привязка бесплатного домена на DuckDNS и выпуск публичного сертификата технически невозможны из-за отсутствия внешнего IP и нахождения машины за NAT.)
+
+<img width="782" height="180" alt="Снимок экрана 2026-12-08 235144" src="https://github.com/user-attachments/assets/474585ed-8398-42cf-aaa5-b80f8e6f5c5c" />
+
