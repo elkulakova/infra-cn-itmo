@@ -24,14 +24,6 @@ Ansible подключился к localhost
 Создала плейбук в roles/caddy_deploy/tasks/main.yml, его конфигурацию в основной рабочей директории этой лабораторной и запустила
 ![p](photos/5_caddy_running.png)
 
-### Часть 3. Домен и настройка Caddyfile
-Домен был получен, по терминалу запуск проходил без ошибок (failed=0), но сам интерфейс в браузере не отображался
-
-????
-![p](photos/duck.png)
-
-![p](photos/6_server_running.png)
-
 ### Задание 1
 
 Создала новый плейбук в roles/caddy_deploy/tasks/
