@@ -25,6 +25,7 @@ Ansible подключился к localhost
 ![p](photos/5_caddy_running.png)
 
 ### Часть 3. Домен и настройка Caddyfile
+Домен был получен, по терминалу запуск проходил без ошибок (failed=0), но сам интерфейс в браузере не отображался
 
 ????
 ![p](photos/duck.png)
@@ -77,11 +78,11 @@ Ansible подключился к localhost
 ![p](photos/9_result_task_1.png)
 
 ### Задание 2а
+(выполнялось другим членом команды, на другом устройстве посредством WSL, все пункты до были также выполнены по гайду)
 
 #### Изменение шаблона конфигурации (roles/caddy_deploy/templates/Caddyfile.j2)
 В шаблон был добавлен новый корневой каталог сайта (/var/www/LabaSite), а конфигурация расширена директивой header, добавляющей заголовок X-Custom-Lab ко всем ответам сервера:
 <img width="567" height="378" alt="image" src="https://github.com/user-attachments/assets/efa6bd81-5da3-4419-b8f8-9abb3a95fe68" />
-
 
 #### Добавление задач в роль (roles/caddy_deploy/tasks/main.yml)
 Перед генерацией конфигурационного файла из шаблона были добавлены две новые задачи: создание директории /var/www/LabaSite с помощью модуля file и создание index.html с помощью модуля copy:
